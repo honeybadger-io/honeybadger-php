@@ -29,15 +29,13 @@ trait FiltersData
     private function filter(array $values): array
     {
         return Arr::mapWithKeys($values, function ($value, $key) {
-            if (is_array($value) && ! Arr::isAssociative($value)) {
-                return $value;
-            }
-
             if (is_array($value)) {
                 return $this->filter($value);
             }
 
-            if ($value !== '' && in_array($key, $this->keysToFilter)) {
+            // Only string keys are compared, so that the integer keys of
+            // list arrays are never loosely matched against the filter keys.
+            if (is_string($key) && $value !== '' && in_array($key, $this->keysToFilter)) {
                 return '[FILTERED]';
             }
 

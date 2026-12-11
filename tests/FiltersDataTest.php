@@ -30,6 +30,37 @@ class FiltersDataTest extends TestCase
     }
 
     /** @test */
+    public function it_will_not_filter_scalar_values_of_index_arrays()
+    {
+        $this->assertEquals(
+            ['bar' => ['password', 'baz'], 'qux' => [0, 1]],
+            (new FiltersDataFixture(['bar' => ['password', 'baz'], 'qux' => [0, 1]]))
+                ->filterKeys(['password', '0'])
+                ->data()
+        );
+    }
+
+    /** @test */
+    public function it_will_filter_associative_arrays_inside_index_arrays()
+    {
+        $filteredData = (new FiltersDataFixture([
+            'users' => [
+                ['name' => 'a', 'password' => 'secret'],
+                ['name' => 'b', 'password' => 'hunter2'],
+            ],
+        ]))
+            ->filterKeys(['password'])
+            ->data();
+
+        $this->assertEquals([
+            'users' => [
+                ['name' => 'a', 'password' => '[FILTERED]'],
+                ['name' => 'b', 'password' => '[FILTERED]'],
+            ],
+        ], $filteredData);
+    }
+
+    /** @test */
     public function it_will_filter_data_recursivly()
     {
         $filteredData = (new FiltersDataFixture(['foo' => ['bar' => 'baz']]))
