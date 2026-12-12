@@ -28,16 +28,17 @@ trait FiltersData
      */
     private function filter(array $values): array
     {
-        return Arr::mapWithKeys($values, function ($value, $key) {
-            if (is_array($value) && ! Arr::isAssociative($value)) {
-                return $value;
-            }
+        // In a list the keys are positions, not field names: leave its scalar
+        // items alone and only recurse into its arrays.
+        $isList = ! Arr::isAssociative($values);
 
+        return Arr::mapWithKeys($values, function ($value, $key) use ($isList) {
             if (is_array($value)) {
                 return $this->filter($value);
             }
 
-            if ($value !== '' && in_array($key, $this->keysToFilter)) {
+            // PHP turns digit-only keys into integers, so compare the key as a string.
+            if (! $isList && $value !== '' && in_array((string) $key, $this->keysToFilter)) {
                 return '[FILTERED]';
             }
 
