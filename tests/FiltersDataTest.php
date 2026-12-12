@@ -61,6 +61,19 @@ class FiltersDataTest extends TestCase
     }
 
     /** @test */
+    public function it_will_filter_digit_only_keys_of_associative_arrays()
+    {
+        $data = json_decode('{"fields":{"label":"a","42":"sample"}}', true);
+
+        $this->assertEquals(
+            ['fields' => ['label' => 'a', 42 => '[FILTERED]']],
+            (new FiltersDataFixture($data))
+                ->filterKeys(['42'])
+                ->data()
+        );
+    }
+
+    /** @test */
     public function it_will_filter_data_recursivly()
     {
         $filteredData = (new FiltersDataFixture(['foo' => ['bar' => 'baz']]))
